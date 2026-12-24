@@ -1,0 +1,10 @@
+# Cloudflare Pages redirects. Docs: https://developers.cloudflare.com/pages/configuration/redirects/
+# The old React site had one route per section; send old links and bookmarks
+# to the matching section of the one-page site.
+/about        /#about        301
+/projects     /#projects     301
+/experience   /#experience   301
+/contact      /#contact      301
+
+# www -> ryantandean.com can't be done in this file (it only matches paths,
+# not hostnames). Set it up in the Cloudflare dashboard with a redirect rule.

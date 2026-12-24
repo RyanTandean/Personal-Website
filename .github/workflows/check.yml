@@ -21,3 +21,15 @@ jobs:
 
       # Type-check .astro/.ts files, then make sure the site builds.
       - run: npm run ci
+
+      # Browser tests against the built site: accessibility (axe), phone
+      # layout, navigation, and the interactive bits. Uses the Google Chrome
+      # that comes preinstalled on GitHub's Ubuntu runners.
+      - run: npm run e2e -- --project=desktop --project=phone
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

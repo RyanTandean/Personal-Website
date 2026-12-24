@@ -11,7 +11,20 @@ npm install
 npm run dev      # local dev server at http://localhost:4321
 npm run ci       # type-check, then production build into dist/
 npm run preview  # serve the built site
+npm test         # build, then run the browser tests
 ```
+
+## Tests
+
+`tests/site.spec.ts` uses Playwright to test the built site in Chrome (desktop and phone sizes) and Edge (desktop):
+
+- axe accessibility checks on the home and 404 pages, in light and dark mode
+- nothing overflows sideways on a 320px phone, and handwritten notes stay inside their loops
+- the top nav and decision-tree links reach their sections, and the résumé link returns a PDF
+- "+ more" opens and closes, and the copy button copies the email address
+- Tab reaches every control, and each shows a visible focus style
+
+They use the Chrome and Edge already installed on your machine, so there is nothing extra to download. `npm run e2e -- --project=desktop-edge` runs one browser. `npm run e2e` runs the tests without rebuilding. They serve `dist/` with `tests/serve.mjs`, a small static server that returns the 404 page for unknown URLs, as Cloudflare Pages does.
 
 ## Editing content
 
@@ -56,4 +69,4 @@ The site is hosted on Cloudflare Pages, connected to this repo, and deploys on e
 - Output directory: `dist`
 - Node version: read from `.node-version`
 
-The domain is registered at Porkbun, and its DNS points to the Cloudflare Pages project. GitHub Actions (`.github/workflows/check.yml`) runs the type check and build on every push and PR.
+The domain is registered at Porkbun, and its DNS points to the Cloudflare Pages project. GitHub Actions (`.github/workflows/check.yml`) runs the type check, build and browser tests on every push and PR.

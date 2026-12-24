@@ -143,3 +143,7 @@ vite.config.ts.timestamp-*
 
 # Old React app (removed); only ignored local files remain here
 frontend/
+
+# Playwright
+test-results/
+playwright-report/
