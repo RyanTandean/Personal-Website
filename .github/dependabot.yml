@@ -1,0 +1,29 @@
+# Weekly dependency update PRs. CI (check.yml) type-checks, builds and runs the
+# browser tests on each one, so a green PR is safe to merge.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # One PR for all minor and patch updates instead of one per package.
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # @astrojs/check only supports TypeScript 5 and 6, and @types/node
+      # tracks the Node version in .node-version (24). Bump these by hand.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
