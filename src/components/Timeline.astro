@@ -28,7 +28,7 @@ const firstTick = Math.floor(domainStart / 12) + 1;
 const ticks = Array.from({ length: lastYear + 1 - firstTick + 1 }, (_, i) => firstTick + i);
 ---
 
-<div class="fig scroll-x">
+<div class="fig scroll-x" tabindex="0" role="region" aria-label="Timeline of roles and school terms (scrolls sideways on small screens)">
   <svg class="timeline" viewBox={`0 0 660 ${height}`} role="img" aria-labelledby="timeline-desc">
     <desc id="timeline-desc">
       {roles.map((r) => `${r.timelineLabel}: ${r.start.m}/${r.start.y} to ${r.end.m}/${r.end.y}.`).join(" ")}

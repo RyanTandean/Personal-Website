@@ -73,12 +73,12 @@ const washTilt = [-1.2, 1, -0.8, 1.3];
         href={l.href}
         target={l.external ? "_blank" : undefined}
         rel={l.external ? "noopener" : undefined}
-        aria-label={`${l.label}: ${l.detail}`}
       >
+        <rect class="hit" x={l.cx - 78} y="234" width="156" height="78" />
         <rect class="wash" x={l.cx - 57} y="250" width="116" height="48" rx="6" transform={`rotate(${washTilt[i]} ${l.cx} 274)`} />
         <path class="box" d={roughLoop(l.cx - 60, 246, 120, 52, 10, 21 + i, 1.2)} />
-        <text class="hand lt" x={l.cx} y="272" text-anchor="middle">{l.label}</text>
-        <text class="cls" x={l.cx} y="289" text-anchor="middle">{l.detail}</text>
+        {/* One text element so the link is named "Experience 01 · 5 roles". */}
+        <text class="hand lt" x={l.cx} y="272" text-anchor="middle">{l.label}<tspan class="cls" x={l.cx} y="289"> {l.detail}</tspan></text>
       </a>
     ))}
 
@@ -120,6 +120,11 @@ const washTilt = [-1.2, 1, -0.8, 1.3];
   .leaf {
     cursor: pointer;
   }
+  /* Invisible, larger tap area around each leaf; matters once the tree is
+     shrunk on phones. */
+  .hit {
+    fill: transparent;
+  }
   .leaf:focus-visible {
     outline: none;
   }
@@ -134,7 +139,8 @@ const washTilt = [-1.2, 1, -0.8, 1.3];
     fill: var(--accent);
     font-size: 25px;
   }
-  .cls {
+  .tree .cls {
+    font-family: var(--mono);
     fill: var(--muted);
     font-size: 10.5px;
   }
@@ -154,7 +160,7 @@ const washTilt = [-1.2, 1, -0.8, 1.3];
     .tree {
       min-width: 0;
     }
-    .cls {
+    .tree .cls {
       display: none;
     }
   }

@@ -18,6 +18,12 @@
   --c-uw: #b07f06;
   --c-electrium: #3a9637;
   --c-kumon: #1a93c9;
+  /* Darker versions for org-coloured text, which needs 4.5:1 on the paper.
+     The brighter colours above stay for loops, bars and arrows. */
+  --t-honda: var(--c-honda);
+  --t-uw: #845f04;
+  --t-electrium: #2d752b;
+  --t-kumon: #136d95;
 
   --serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
   --sans: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -45,6 +51,9 @@
     --c-uw: #efc24f;
     --c-electrium: #74d070;
     --c-kumon: #72cbf2;
+    --t-uw: var(--c-uw);
+    --t-electrium: var(--c-electrium);
+    --t-kumon: var(--c-kumon);
   }
 }
 
@@ -61,6 +70,12 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
   }
 }
 

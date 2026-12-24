@@ -26,7 +26,12 @@ const { Content } = await render(project);
     )}
     {figure && (
       <figure>
-        <div class:list={["fig", { "scroll-x": figure.type === "runtime" }]}>
+        <div
+          class:list={["fig", { "scroll-x": figure.type === "runtime" }]}
+          tabindex={figure.type === "runtime" ? 0 : undefined}
+          role={figure.type === "runtime" ? "region" : undefined}
+          aria-label={figure.type === "runtime" ? `Fig. ${figureNumber} (scrolls sideways on small screens)` : undefined}
+        >
           {figure.type === "runtime" && (
             <RuntimeFigure
               beforeMinutes={figure.beforeMinutes}
@@ -81,6 +86,9 @@ const { Content } = await render(project);
     margin-bottom: 20px;
     font-family: var(--mono);
     font-size: 13px;
+  }
+  .links a {
+    padding-block: 4px;
   }
   .scribble {
     display: inline-block;

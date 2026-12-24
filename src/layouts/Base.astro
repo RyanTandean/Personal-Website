@@ -7,6 +7,15 @@ import "@fontsource/nanum-pen-script/latin-400.css";
 import "../styles/global.css";
 import { site } from "../data/site";
 
+// Preload the Latin font files so they arrive before first paint; otherwise
+// the fallback fonts render first and the page shifts when these swap in.
+import newsreader from "@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url";
+import instrumentSans from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
+import plexMono400 from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
+import plexMono500 from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url";
+import nanumPen from "@fontsource/nanum-pen-script/files/nanum-pen-script-latin-400-normal.woff2?url";
+const preloadFonts = [newsreader, instrumentSans, plexMono400, plexMono500, nanumPen];
+
 interface Props {
   title?: string;
   description?: string;
@@ -25,6 +34,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <meta name="author" content={site.name} />
     <link rel="canonical" href={canonical} />
+    {preloadFonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#f7f5ee" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)" />
@@ -90,6 +100,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     margin-bottom: 56px;
   }
   .home {
+    display: inline-block;
+    padding-block: 4px;
     text-decoration: none;
   }
   nav {
@@ -98,6 +110,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     gap: 20px;
   }
   nav a {
+    display: inline-block;
+    padding-block: 4px;
     color: var(--ink);
     text-decoration: none;
     font-family: var(--mono);
