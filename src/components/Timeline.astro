@@ -1,0 +1,124 @@
+---
+// Fig. 1: roles over time, with school terms underneath to explain the gaps.
+// Everything is laid out at build time on one month scale.
+import { roles, terms, type YearMonth } from "../data/experience";
+
+const LABEL_W = 140;
+const RIGHT = 645;
+const ROW_H = 36;
+const BAR_H = 18;
+const TOP = 18;
+
+const all = [...roles, ...terms];
+const toIndex = (d: YearMonth) => d.y * 12 + (d.m - 1);
+const domainStart = Math.min(...all.map((r) => toIndex(r.start))) - 3;
+const lastYear = Math.max(...all.map((r) => r.end.y));
+const domainEnd = (lastYear + 1) * 12; // through the January after the last role
+
+const x = (d: YearMonth) => LABEL_W + ((toIndex(d) - domainStart) / (domainEnd - domainStart)) * (RIGHT - LABEL_W);
+// Bars run to the end of their last month.
+const barWidth = (s: YearMonth, e: YearMonth) => Math.max(4, x({ y: e.y, m: e.m + 1 }) - x(s));
+
+const rowY = (row: number) => TOP + row * ROW_H;
+const rows = roles.length + 1;
+const axisY = rowY(rows) + 2;
+const height = axisY + 32;
+
+const firstTick = Math.floor(domainStart / 12) + 1;
+const ticks = Array.from({ length: lastYear + 1 - firstTick + 1 }, (_, i) => firstTick + i);
+---
+
+<div class="fig scroll-x">
+  <svg class="timeline" viewBox={`0 0 660 ${height}`} role="img" aria-labelledby="timeline-desc">
+    <desc id="timeline-desc">
+      {roles.map((r) => `${r.timelineLabel}: ${r.start.m}/${r.start.y} to ${r.end.m}/${r.end.y}.`).join(" ")}
+      School terms fill the gaps between roles.
+    </desc>
+    <defs>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect class="hatch-bg" width="6" height="6" />
+        <line class="hatch-line" x1="0" y1="0" x2="0" y2="6" />
+      </pattern>
+    </defs>
+
+    {ticks.map((y) => {
+      const tx = x({ y, m: 1 });
+      return (
+        <g>
+          <line class="tick" x1={tx} y1="10" x2={tx} y2={axisY} />
+          <text class="tick-label" x={tx} y={axisY + 18} text-anchor="middle">{y}</text>
+        </g>
+      );
+    })}
+
+    <text class="row-label study" x="0" y={rowY(0) + 13}>School</text>
+    {terms.map((t) => (
+      <g>
+        <rect class="study-bar" x={x(t.start)} y={rowY(0)} width={barWidth(t.start, t.end)} height={BAR_H} rx="2" />
+        <text class="term" x={x(t.start) + barWidth(t.start, t.end) / 2} y={rowY(0) + 13} text-anchor="middle">{t.label}</text>
+      </g>
+    ))}
+
+    {roles.map((r, i) => {
+      const y = rowY(i + 1);
+      return (
+        <g>
+          <text class="row-label" x="0" y={y + 13}>{r.timelineLabel}</text>
+          <rect class="bar" style={`fill: var(--c-${r.colour})`} x={x(r.start)} y={y} width={barWidth(r.start, r.end)} height={BAR_H} rx="2" />
+          {r.timelineNote && (
+            <text
+              class="hand bar-note"
+              x={x(r.start) - 6}
+              y={y + BAR_H + 7}
+              text-anchor="end"
+              transform={`rotate(-4 ${x(r.start) - 6} ${y + BAR_H + 7})`}
+            >{r.timelineNote}</text>
+          )}
+        </g>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .timeline {
+    display: block;
+    width: 100%;
+    min-width: 600px;
+    height: auto;
+  }
+  .tick {
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .tick-label {
+    fill: var(--muted);
+    font-size: 11px;
+  }
+  .row-label {
+    fill: var(--ink);
+    font-size: 12px;
+  }
+  .row-label.study {
+    fill: var(--muted);
+  }
+  .hatch-bg {
+    fill: var(--paper);
+  }
+  .hatch-line {
+    stroke: var(--hatch);
+    stroke-width: 2;
+  }
+  .study-bar {
+    fill: url(#hatch);
+    stroke: var(--hatch);
+    stroke-width: 1;
+  }
+  .term {
+    fill: var(--ink);
+    font-size: 10px;
+  }
+  .timeline .bar-note {
+    font-size: 20px;
+  }
+</style>

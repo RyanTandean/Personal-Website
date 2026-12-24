@@ -1,39 +1,23 @@
-name: CI - check
+name: Check
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
-    branches: [main, master]
+    branches: [main]
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "24"
-          cache: "npm"
+          node-version-file: .node-version
+          cache: npm
 
-      - name: Debug info
-        run: |
-          echo "--- runner info ---"
-          uname -a || true
-          node --version || true
-          npm --version || true
-          echo "--- frontend files ---"
-          ls -la frontend || true
-          echo "--- package.json ---"
-          cat frontend/package.json || true
+      - run: npm ci
 
-      - name: Install dependencies
-        working-directory: frontend
-        run: npm ci --legacy-peer-deps
-
-      - name: Run checks
-        working-directory: frontend
-        run: npm run check
+      # Type-check .astro/.ts files, then make sure the site builds.
+      - run: npm run ci

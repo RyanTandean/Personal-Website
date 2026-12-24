@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .bg { fill: #f7f5ee; }
+    .ln { stroke: #1d6b4f; }
+    .nd { fill: #1d6b4f; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #171614; }
+      .ln { stroke: #72c49c; }
+      .nd { fill: #72c49c; }
+    }
+  </style>
+  <rect class="bg" width="32" height="32" rx="7"/>
+  <!-- a depth-2 decision tree -->
+  <path class="ln" d="M16 8 L9 16 M16 8 L23 16 M9 16 L6 24 M9 16 L12 24 M23 16 L20 24 M23 16 L26 24" fill="none" stroke-width="1.8" stroke-linecap="round"/>
+  <circle class="nd" cx="16" cy="7.5" r="3"/>
+  <circle class="nd" cx="9" cy="16" r="2.4"/>
+  <circle class="nd" cx="23" cy="16" r="2.4"/>
+  <circle class="nd" cx="6" cy="24.5" r="2"/>
+  <circle class="nd" cx="12" cy="24.5" r="2"/>
+  <circle class="nd" cx="20" cy="24.5" r="2"/>
+  <circle class="nd" cx="26" cy="24.5" r="2"/>
+</svg>

@@ -1,0 +1,53 @@
+---
+// A left-to-right flow of labelled steps. Wraps to a column on phones.
+interface Props {
+  steps: { label: string; text: string }[];
+}
+const { steps } = Astro.props;
+---
+
+<ol class="pipeline">
+  {steps.map((step) => (
+    <li class="step">
+      <span class="label">{step.label}</span>
+      <span>{step.text}</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step {
+    position: relative;
+    flex: 1 1 130px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    padding: 10px 12px;
+    font-size: 14.5px;
+  }
+  .step .label {
+    display: block;
+    margin-bottom: 4px;
+  }
+  .step:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    top: 50%;
+    right: -21px;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    color: var(--accent);
+  }
+  @media (max-width: 620px) {
+    .step:not(:last-child)::after {
+      display: none;
+    }
+  }
+</style>

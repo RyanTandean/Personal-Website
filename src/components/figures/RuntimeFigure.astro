@@ -1,0 +1,69 @@
+---
+// Before/after runtime bars on one minute scale, with the "after" value circled.
+import { ring } from "../../lib/hand";
+
+interface Props {
+  beforeMinutes: number;
+  afterMinutes: number;
+  afterLabel: string;
+  scribble?: string;
+}
+const { beforeMinutes, afterMinutes, afterLabel, scribble } = Astro.props;
+
+const X0 = 120;
+const X1 = 570;
+const scale = (min: number) => X0 + (min / beforeMinutes) * (X1 - X0);
+const step = beforeMinutes <= 30 ? 5 : 10;
+const ticks = Array.from({ length: Math.floor(beforeMinutes / step) + 1 }, (_, i) => i * step);
+const afterEnd = scale(afterMinutes);
+const labelX = afterEnd + 10;
+---
+
+<svg class="runtime" viewBox="0 0 600 150" role="img" aria-label={`Runtime fell from about ${beforeMinutes} minutes to ${afterLabel}`}>
+  <line class="axis" x1={X0} y1="20" x2={X0} y2="112" />
+  <line class="axis" x1={X0} y1="112" x2={X1} y2="112" />
+  {ticks.map((t, i) => (
+    <text class="tick-label" x={scale(t)} y="130" text-anchor="middle">{i === ticks.length - 1 ? `${t} min` : t}</text>
+  ))}
+
+  <text x="110" y="47" text-anchor="end">Before</text>
+  <rect class="before" x={X0} y="30" width={scale(beforeMinutes) - X0} height="26" />
+  <text x="110" y="89" text-anchor="end">After</text>
+  <rect class="after" x={X0} y="72" width={afterEnd - X0} height="26" />
+  <text x={labelX} y="89">{afterLabel}</text>
+
+  <path class="ink" d={ring(labelX + 28, 85, 42, 17, 5)} />
+  {scribble && (
+    <text class="hand scribble" x={labelX + 86} y="94" transform={`rotate(-5 ${labelX + 86} 94)`}>{scribble}</text>
+  )}
+</svg>
+
+<style>
+  .runtime {
+    display: block;
+    width: 100%;
+    min-width: 480px;
+    height: auto;
+  }
+  text {
+    fill: var(--ink);
+    font-size: 12px;
+  }
+  .axis {
+    stroke: var(--rule);
+  }
+  .runtime .tick-label {
+    fill: var(--muted);
+    font-size: 11px;
+  }
+  .before {
+    fill: var(--bar);
+  }
+  .after {
+    fill: var(--accent);
+  }
+  .runtime .scribble {
+    fill: var(--accent);
+    font-size: 24px;
+  }
+</style>

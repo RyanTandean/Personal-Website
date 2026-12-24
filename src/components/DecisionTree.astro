@@ -1,0 +1,170 @@
+---
+// Fig. 0: the site's navigation drawn as a depth-2 decision tree.
+// Leaves are ordinary links; hovering or focusing one highlights its path
+// with CSS alone.
+import { roughLoop, shakyCurve } from "../lib/hand";
+import { site } from "../data/site";
+
+interface Props {
+  roleCount: number;
+  projectCount: number;
+}
+const { roleCount, projectCount } = Astro.props;
+
+type P = [number, number];
+const curve = (from: P, to: P): [P, P, P, P] => {
+  const midY = (from[1] + to[1]) / 2;
+  return [from, [from[0], midY], [to[0], midY], to];
+};
+
+const splits = [
+  { text: "Are you hiring?", x: 225, y: 18, w: 230, cx: 340 },
+  { text: "Short on time?", x: 78, y: 138, w: 184, cx: 170 },
+  { text: "Here for the code?", x: 414, y: 138, w: 192, cx: 510 },
+];
+
+const leaves = [
+  { id: "resume", label: "Résumé", detail: "1 page, PDF", href: site.resume, external: true, cx: 90 },
+  { id: "experience", label: "Experience", detail: `01 · ${roleCount} roles`, href: "#experience", external: false, cx: 250 },
+  { id: "projects", label: "Projects", detail: `02 · ${projectCount} figures`, href: "#projects", external: false, cx: 430 },
+  { id: "about", label: "About", detail: "03 · the person", href: "#about", external: false, cx: 590 },
+];
+
+// Each edge lists the leaves whose path runs through it.
+const edges = [
+  { to: "resume experience", d: curve([340, 64], [170, 136]) },
+  { to: "projects about", d: curve([340, 64], [510, 136]) },
+  { to: "resume", d: curve([170, 184], [90, 246]) },
+  { to: "experience", d: curve([170, 184], [250, 246]) },
+  { to: "projects", d: curve([510, 184], [430, 246]) },
+  { to: "about", d: curve([510, 184], [590, 246]) },
+];
+
+const edgeLabels = [
+  { text: "yes", x: 226, y: 96, r: -8 },
+  { text: "no", x: 440, y: 96, r: 7 },
+  { text: "yes", x: 102, y: 222, r: -6 },
+  { text: "no", x: 220, y: 222, r: 5 },
+  { text: "yes", x: 440, y: 222, r: -6 },
+  { text: "no", x: 560, y: 222, r: 5 },
+];
+const washTilt = [-1.2, 1, -0.8, 1.3];
+---
+
+<div class="fig scroll-x">
+  <svg class="tree" viewBox="0 0 680 320" role="group" aria-label="Decision tree for finding your way around this site">
+    {edges.map((e, i) => <path class="edge" data-to={e.to} d={shakyCurve(...e.d, 40 + i)} />)}
+
+    {edgeLabels.map((l) => (
+      <text class="hand edge-label" x={l.x} y={l.y} transform={`rotate(${l.r} ${l.x} ${l.y})`} aria-hidden="true">{l.text}</text>
+    ))}
+
+    {splits.map((s, i) => (
+      <g>
+        <path class="box" d={roughLoop(s.x, s.y, s.w, 46, 10, 11 + i, 1.2)} />
+        <text class="hand q" x={s.cx} y={s.y + 31} text-anchor="middle">{s.text}</text>
+      </g>
+    ))}
+
+    {leaves.map((l, i) => (
+      <a
+        class="leaf"
+        data-leaf={l.id}
+        href={l.href}
+        target={l.external ? "_blank" : undefined}
+        rel={l.external ? "noopener" : undefined}
+        aria-label={`${l.label}: ${l.detail}`}
+      >
+        <rect class="wash" x={l.cx - 57} y="250" width="116" height="48" rx="6" transform={`rotate(${washTilt[i]} ${l.cx} 274)`} />
+        <path class="box" d={roughLoop(l.cx - 60, 246, 120, 52, 10, 21 + i, 1.2)} />
+        <text class="hand lt" x={l.cx} y="272" text-anchor="middle">{l.label}</text>
+        <text class="cls" x={l.cx} y="289" text-anchor="middle">{l.detail}</text>
+      </a>
+    ))}
+
+    <text class="hand scribble" x="474" y="38" transform="rotate(-6 474 38)" aria-hidden="true">← start here</text>
+  </svg>
+</div>
+
+<style>
+  .tree {
+    display: block;
+    width: 100%;
+    min-width: 620px;
+    height: auto;
+  }
+  .edge {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    transition: stroke 200ms, stroke-width 200ms;
+  }
+  .box {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+  .tree .q {
+    fill: var(--ink);
+    font-size: 25px;
+  }
+  .tree .edge-label {
+    fill: var(--muted);
+    font-size: 21px;
+  }
+  .scribble {
+    font-size: 26px;
+  }
+  .leaf {
+    cursor: pointer;
+  }
+  .leaf:focus-visible {
+    outline: none;
+  }
+  .leaf .box {
+    stroke: var(--accent);
+  }
+  .wash {
+    fill: var(--accent-soft);
+    transition: fill 200ms;
+  }
+  .tree .lt {
+    fill: var(--accent);
+    font-size: 25px;
+  }
+  .cls {
+    fill: var(--muted);
+    font-size: 10.5px;
+  }
+  .leaf:is(:hover, :focus-visible) .wash {
+    fill: var(--accent);
+  }
+  .leaf:is(:hover, :focus-visible) :is(.lt, .cls) {
+    fill: var(--paper);
+  }
+  .leaf:focus-visible .box {
+    stroke-width: 2.4;
+  }
+
+  /* On phones, shrink the whole tree to fit rather than scroll it. The leaf
+     detail text would be too small to read, so it goes. */
+  @media (max-width: 660px) {
+    .tree {
+      min-width: 0;
+    }
+    .cls {
+      display: none;
+    }
+  }
+
+  /* Light up the path to whichever leaf is hovered or focused. */
+  .tree:has([data-leaf="resume"]:is(:hover, :focus-visible)) .edge[data-to~="resume"],
+  .tree:has([data-leaf="experience"]:is(:hover, :focus-visible)) .edge[data-to~="experience"],
+  .tree:has([data-leaf="projects"]:is(:hover, :focus-visible)) .edge[data-to~="projects"],
+  .tree:has([data-leaf="about"]:is(:hover, :focus-visible)) .edge[data-to~="about"] {
+    stroke: var(--accent);
+    stroke-width: 2.6;
+  }
+</style>

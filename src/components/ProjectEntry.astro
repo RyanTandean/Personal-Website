@@ -1,0 +1,91 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import RuntimeFigure from "./figures/RuntimeFigure.astro";
+import PipelineFigure from "./figures/PipelineFigure.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  figureNumber: number;
+}
+const { project, figureNumber } = Astro.props;
+const { title, context, stack, links, marginNote, figure } = project.data;
+const { Content } = await render(project);
+---
+
+<article class="row project">
+  <div class="main">
+    <header>
+      <h3>{title}</h3>
+      <span class="mono context">{context}</span>
+    </header>
+    <div class="write-up"><Content /></div>
+    {links.length > 0 && (
+      <div class="links">
+        {links.map((link) => <a href={link.href} target="_blank" rel="noopener">{link.label} ↗</a>)}
+      </div>
+    )}
+    {figure && (
+      <figure>
+        <div class:list={["fig", { "scroll-x": figure.type === "runtime" }]}>
+          {figure.type === "runtime" && (
+            <RuntimeFigure
+              beforeMinutes={figure.beforeMinutes}
+              afterMinutes={figure.afterMinutes}
+              afterLabel={figure.afterLabel}
+              scribble={figure.scribble}
+            />
+          )}
+          {figure.type === "pipeline" && <PipelineFigure steps={figure.steps} />}
+        </div>
+        <figcaption><b>Fig. {figureNumber}</b>{figure.caption}</figcaption>
+        {figure.type === "pipeline" && figure.scribble && (
+          <span class="hand scribble" aria-hidden="true">{figure.scribble}</span>
+        )}
+      </figure>
+    )}
+  </div>
+  <aside class="note">
+    <b>Stack</b><br />{stack.join(", ")}
+    {marginNote && <><br /><br /><b>Why it mattered</b><br />{marginNote}</>}
+  </aside>
+</article>
+
+<style>
+  .project {
+    margin-top: 48px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 14px;
+    margin-bottom: 10px;
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  .context {
+    color: var(--muted);
+  }
+  .write-up :global(p) {
+    max-width: 62ch;
+    margin: 0 0 18px;
+  }
+  .links {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 20px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .scribble {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 24px;
+    transform: rotate(-2deg);
+  }
+</style>

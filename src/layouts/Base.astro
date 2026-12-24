@@ -1,0 +1,117 @@
+---
+import "@fontsource-variable/newsreader/wght.css";
+import "@fontsource-variable/instrument-sans/wght.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/nanum-pen-script/latin-400.css";
+import "../styles/global.css";
+import { site } from "../data/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = site.name, description = site.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f7f5ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <a class="skip sr-only" href="#content">Skip to content</a>
+    <div class="page">
+      <header class="topbar">
+        <a class="label home" href="/">{site.name} · notebook</a>
+        <nav aria-label="Sections">
+          <a href="/#experience">01 experience</a>
+          <a href="/#projects">02 projects</a>
+          <a href="/#about">03 about</a>
+          <a href="/#contact">contact</a>
+        </nav>
+      </header>
+
+      <main id="content">
+        <slot />
+      </main>
+
+      <footer class="mono">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span>Built with Astro · hosted on Cloudflare Pages</span>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style>
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding-block: 48px 96px;
+  }
+  .skip:focus {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip: auto;
+    padding: 8px 14px;
+    background: var(--accent);
+    color: var(--paper);
+    z-index: 10;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 12px;
+    margin-bottom: 56px;
+  }
+  .home {
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  nav a {
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  nav a:hover {
+    color: var(--accent);
+  }
+  footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 64px;
+    color: var(--muted);
+  }
+</style>

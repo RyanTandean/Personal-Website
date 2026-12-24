@@ -1,0 +1,44 @@
+---
+import Base from "../layouts/Base.astro";
+import { ring } from "../lib/hand";
+---
+
+<Base title="Page not found · Ryan Tandean">
+  <div class="row">
+    <div class="main">
+      <p class="label">Error 404</p>
+      <h1>
+        <span class="missing">
+          This page isn't in the notebook.
+          <svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path class="ink" d={ring(100, 30, 96, 26, 9)}></path></svg>
+        </span>
+      </h1>
+      <p>It may have moved when the site was rebuilt. <a href="/">Go back to the first page</a>.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  h1 {
+    margin: 12px 0 24px;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(34px, 6vw, 56px);
+    line-height: 1.1;
+  }
+  .missing {
+    position: relative;
+    display: inline-block;
+  }
+  .missing svg {
+    position: absolute;
+    inset: -14px -18px;
+    width: calc(100% + 36px);
+    height: calc(100% + 28px);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .missing path {
+    vector-effect: non-scaling-stroke;
+  }
+</style>

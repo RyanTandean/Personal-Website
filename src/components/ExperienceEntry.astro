@@ -1,0 +1,204 @@
+---
+import { Image } from "astro:assets";
+import { formatRange, type Role } from "../data/experience";
+import { arrowLeft } from "../lib/hand";
+
+interface Props {
+  role: Role;
+  index: number;
+}
+const { role, index } = Astro.props;
+const tilt = [-5, 3, -3, 4, -2][index % 5];
+---
+
+<div class="row entry">
+  <div class="main body" style={`--org: var(--c-${role.colour})`} data-seed={100 + index * 7}>
+    <svg class="loop" aria-hidden="true"><path></path></svg>
+
+    {"image" in role.logo
+      ? <Image class="logo" src={role.logo.image} alt={role.logo.alt} width={112} height={112} />
+      : <div class="logo text-logo" aria-hidden="true">{role.logo.text}</div>}
+
+    <div>
+      <span class="when mono">{formatRange(role.start, role.end)}</span>
+      <h3>{role.title}</h3>
+      <div class="org">{role.org}</div>
+      <p>{role.summary}</p>
+      <details>
+        <summary>more</summary>
+        <ul>
+          {role.points.map((point) => <li>{point}</li>)}
+        </ul>
+      </details>
+    </div>
+
+    {role.note && (
+      <span class="anno hand" style={`transform: rotate(${tilt}deg)`}>
+        <svg viewBox="0 0 40 22" aria-hidden="true"><path d={arrowLeft(70 + index)}></path></svg>
+        {role.note}
+      </span>
+    )}
+  </div>
+  <aside class="note"><b>Tools</b><br />{role.tools.join(", ")}</aside>
+</div>
+
+<script>
+  import { roughLoop } from "../lib/hand";
+
+  // Draw a pen loop around each entry, sized to the entry and redrawn when it
+  // changes size (for example when "more" is opened).
+  for (const body of document.querySelectorAll<HTMLElement>(".entry .body")) {
+    const svg = body.querySelector<SVGSVGElement>(".loop");
+    const path = svg?.querySelector("path");
+    if (!svg || !path) continue;
+    const seed = Number(body.dataset.seed);
+    const draw = () => {
+      const w = body.offsetWidth;
+      const h = body.offsetHeight;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      path.setAttribute("d", roughLoop(4, 4, w - 8, h - 8, 30, seed, 3));
+    };
+    draw();
+    new ResizeObserver(draw).observe(body);
+  }
+</script>
+
+<style>
+  .body {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: start;
+    padding: 26px 28px 22px;
+  }
+  .loop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .loop path {
+    fill: none;
+    stroke: var(--org);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .logo {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #fff;
+  }
+  .text-logo {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--rule);
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--org);
+  }
+  .when {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  .org {
+    margin: 2px 0 8px;
+    color: var(--muted);
+  }
+  p {
+    max-width: 60ch;
+    margin: 0;
+  }
+
+  .body .anno {
+    position: absolute;
+    top: -30px;
+    right: 36px;
+    font-size: 25px;
+    white-space: nowrap;
+    color: var(--org);
+  }
+  .anno svg {
+    width: 40px;
+    height: 22px;
+    vertical-align: -3px;
+    overflow: visible;
+  }
+  .anno path {
+    fill: none;
+    stroke: var(--org);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  details {
+    margin-top: 10px;
+  }
+  summary {
+    display: inline-block;
+    list-style: none;
+    cursor: pointer;
+    transform: rotate(-1.5deg);
+    font-family: var(--hand);
+    font-size: 24px;
+    color: var(--org);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: "+ ";
+  }
+  details[open] summary::before {
+    content: "– ";
+  }
+  ul {
+    max-width: 60ch;
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 6px;
+  }
+  li::marker {
+    color: var(--org);
+  }
+
+  @media (max-width: 700px) {
+    .body {
+      grid-template-columns: 44px minmax(0, 1fr);
+      column-gap: 14px;
+      padding: 22px 18px 18px;
+    }
+    .logo {
+      width: 44px;
+      height: 44px;
+    }
+    .text-logo {
+      font-size: 9.5px;
+      letter-spacing: 0.02em;
+    }
+    .body .anno {
+      position: static;
+      grid-column: 2;
+      display: inline-block;
+      margin-top: 10px;
+      transform: none !important;
+    }
+  }
+</style>

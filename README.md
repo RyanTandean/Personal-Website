@@ -1,54 +1,59 @@
-# Personal Website
+# ryantandean.com
 
-This repository contains the source for a personal portfolio website (ryantandean.com) built with a modern TypeScript React setup and Vite. It showcases projects, experiences, and contact information, and is designed to be responsive across devices with thoughtful UI details like animated backgrounds and polished card components.
+My personal site, styled as a field notebook: graph paper, figures built from real data, and hand-drawn annotations. It's a static [Astro](https://astro.build) site. The page ships as plain HTML and CSS, plus two small scripts (the loops around experience entries and the copy-email button).
 
-Contents
+## Running it
 
-- `frontend/` — the full front-end application (React + TypeScript + Vite).
-  - `src/` — application source code: components, pages, assets, and styles.
-  - `public/` — static files (robots, sitemap, etc.).
-
-Getting started (development)
-
-1. Install dependencies:
+You need Node 24 (see `.node-version`). Astro 7 needs Node 22.23.4 or newer.
 
 ```bash
-cd frontend
 npm install
+npm run dev      # local dev server at http://localhost:4321
+npm run ci       # type-check, then production build into dist/
+npm run preview  # serve the built site
 ```
 
-2. Start the dev server:
+## Editing content
 
-```bash
-npm run dev
+| What | Where |
+| --- | --- |
+| Name, status badge, email, links, keywords | `src/data/site.ts` |
+| Experience entries and school terms (timeline) | `src/data/experience.ts` |
+| Projects | `src/content/projects/*.md`, one file per project |
+| Résumé | `public/RyanTandeanResume.pdf` |
+| Colours and fonts | `src/styles/global.css` |
+
+**Adding a project:** copy one of the files in `src/content/projects/`, change the frontmatter, and write the description as the body. `order` sets its position. `figure` is optional and is either a `runtime` bar chart or a `pipeline` diagram. The schema is in `src/content.config.ts`, and `npm run check` reports anything missing.
+
+**Adding a role:** add an object to `roles` in `src/data/experience.ts`, newest first. The timeline, the decision tree's role count, and the entry update automatically. Org colours are the `--c-*` tokens in `global.css`. The handwritten `note` is optional; keep it to facts you can share publicly.
+
+## How it's built
+
+```
+src/
+  pages/index.astro         the one page; composes the sections below
+  layouts/Base.astro        <head>, SEO tags, fonts, top bar, footer
+  components/
+    Hero.astro              status badge, name, abstract
+    DecisionTree.astro      Fig. 0, the navigation (no JS; path highlight is CSS :has)
+    Timeline.astro          Fig. 1, roles and school terms, laid out at build time
+    ExperienceEntry.astro   one role, with its hand-drawn loop and "+ more" details
+    ProjectEntry.astro      one project and its figure
+    figures/                RuntimeFigure, PipelineFigure
+    Contact.astro           email, copy button, links
+  lib/hand.ts               seeded generators for the hand-drawn marks
+  data/                     site details and experience
+  content/projects/         project write-ups (Markdown)
 ```
 
-3. Open the app in your browser (Vite will print the local URL).
+The hand-drawn marks (loops, rings, underlines, arrows) come from `src/lib/hand.ts`. They're seeded, so each mark is slightly different but identical on every build. Most are drawn at build time; only the loops around experience entries are drawn in the browser, because they need the entry's real size.
 
-Build and deploy
+## Deploying
 
-- Build for production:
+The site is hosted on Cloudflare Pages, connected to this repo, and deploys on every push to `main`. Pull requests get preview URLs.
 
-```bash
-cd frontend
-npm run build
-```
+- Build command: `npm run build`
+- Output directory: `dist`
+- Node version: read from `.node-version`
 
-- Deploy the generated `dist` folder using your preferred static hosting (Netlify, Vercel, GitHub Pages, etc.). See `PersonalWebsiteDeploymentSteps.md` in the `frontend/` folder for notes specific to this project.
-
-Project notes
-
-- The UI uses Tailwind utility classes and includes small animated/background components located in `src/components`.
-- Experience and project data are driven from `src/data/` so content updates are straightforward without changing component logic.
-- Accessibility: components include semantic roles and focus states, but a focused accessibility pass before public release is recommended.
-
-Contributing
-
-- For small edits, open a branch, make changes, and submit a pull request with a short description of the change.
-- If you change or add components, please run the dev server and verify layout at multiple breakpoints.
-
-Contact / Questions
-
-- If you want help deploying, automating builds, or adjusting responsive behavior, open an issue or reach out via the contact details shown on the site.
-
-Thanks for checking out this repo!
+The domain is registered at Porkbun, and its DNS points to the Cloudflare Pages project. GitHub Actions (`.github/workflows/check.yml`) runs the type check and build on every push and PR.

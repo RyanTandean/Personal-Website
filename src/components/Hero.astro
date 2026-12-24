@@ -1,0 +1,133 @@
+---
+import { site, lastUpdated } from "../data/site";
+import { underline } from "../lib/hand";
+---
+
+<div class="row">
+  <div class="main">
+    <p class="status"><span class="dot" aria-hidden="true"></span>{site.status}</p>
+    <h1>
+      <span class="name">
+        {site.name}
+        <svg class="name-underline" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true">
+          <path class="ink" d={underline()}></path>
+        </svg>
+      </span>
+      <span class="role">{site.role}</span>
+    </h1>
+    <div class="abstract">
+      <span class="label">Abstract</span>
+      <p>
+        Data Science student at the University of Waterloo. I turn messy, real-world data into
+        models and software people actually use. Most recently I
+        <span class="marker">cut an EV charging simulation from 25 minutes to under one</span>.
+      </p>
+      <p class="keywords mono">Keywords: {site.keywords.join(" · ")}</p>
+    </div>
+  </div>
+  <aside class="note">
+    <b>Based in</b><br />
+    {site.basedIn}<br /><br />
+    <b>Last updated</b><br />
+    {lastUpdated}
+    <span class="scribble hand" aria-hidden="true">the tree below is clickable ↓</span>
+  </aside>
+</div>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 22px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--accent-soft);
+    padding: 5px 12px 5px 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+  }
+  .dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .dot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    opacity: 0;
+    animation: ping 2.4s ease-out infinite;
+  }
+  @keyframes ping {
+    from {
+      transform: scale(0.6);
+      opacity: 0.8;
+    }
+    to {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot::after {
+      animation: none;
+    }
+  }
+
+  h1 {
+    margin: 0 0 28px;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(46px, 8vw, 80px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+  .name {
+    position: relative;
+    display: inline-block;
+  }
+  .name-underline {
+    position: absolute;
+    left: -2%;
+    bottom: -8px;
+    width: 104%;
+    height: 18px;
+    overflow: visible;
+  }
+  .role {
+    display: block;
+    margin-top: 22px;
+    font-size: 0.4em;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .abstract {
+    max-width: 60ch;
+  }
+  .abstract .label {
+    display: block;
+    margin-bottom: 6px;
+  }
+  .abstract p {
+    margin: 0 0 12px;
+    font-size: 19px;
+  }
+  .abstract .keywords {
+    margin-top: 16px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .scribble {
+    display: block;
+    margin-top: 18px;
+    font-size: 26px;
+    transform: rotate(-4deg);
+  }
+</style>

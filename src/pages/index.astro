@@ -1,0 +1,87 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import DecisionTree from "../components/DecisionTree.astro";
+import Timeline from "../components/Timeline.astro";
+import ExperienceEntry from "../components/ExperienceEntry.astro";
+import ProjectEntry from "../components/ProjectEntry.astro";
+import Contact from "../components/Contact.astro";
+import { roles } from "../data/experience";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const numberWords = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const roleCount = numberWords[roles.length] ?? String(roles.length);
+
+// Fig. 0 is the tree and Fig. 1 the timeline; project figures follow in order.
+let nextFigure = 2;
+const projectFigures = projects.map((p) => (p.data.figure ? nextFigure++ : 0));
+---
+
+<Base>
+  <Hero />
+
+  <section class="section start" aria-label="Navigation">
+    <div class="row">
+      <figure class="main">
+        <DecisionTree roleCount={roles.length} projectCount={projects.length} />
+        <figcaption><b>Fig. 0</b>A decision tree for finding your way around. Hover a leaf to see its path; click to go there.</figcaption>
+      </figure>
+      <aside class="note">Depth 2, four leaves, no pruning needed.<br /><br />The links at the top do the same job if you'd rather skip the tree.</aside>
+    </div>
+  </section>
+
+  <section class="section" id="experience">
+    <div class="row">
+      <div class="main">
+        <h2 class="section-title"><span class="sec">01</span>Experience</h2>
+        <p class="lede">{roleCount} roles across industry data science, research, cloud consulting, firmware, and teaching, fitted around school.</p>
+        <figure>
+          <Timeline />
+          <figcaption><b>Fig. 1</b>Roles over time. Hatched bars are school: high school, then university study terms between work terms.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="entries">
+      {roles.map((role, i) => <ExperienceEntry role={role} index={i} />)}
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="row">
+      <div class="main">
+        <h2 class="section-title"><span class="sec">02</span>Projects</h2>
+        <p class="lede">Each project gets one figure built from its real numbers or architecture.</p>
+      </div>
+    </div>
+    {projects.map((project, i) => <ProjectEntry project={project} figureNumber={projectFigures[i]} />)}
+  </section>
+
+  <section class="section" id="about">
+    <div class="row">
+      <div class="main about">
+        <h2 class="section-title"><span class="sec">03</span>About</h2>
+        <p>I've worked across research, product, and engineering, from cleaning survey data and fitting choice models to writing firmware and front ends. I care about work that is technically sound and useful to the people who rely on it.</p>
+        <p>Away from a keyboard I'm usually at a piano or on a badminton court. I also climb, run, and take photos.</p>
+        <Contact />
+      </div>
+      <aside class="note">I usually reply within a few business days.</aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .start {
+    margin-top: 56px;
+  }
+  .entries {
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+    margin-top: 64px;
+  }
+  .about p {
+    max-width: 62ch;
+    margin: 0 0 14px;
+  }
+</style>
